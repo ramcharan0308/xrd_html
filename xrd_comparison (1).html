@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XRD Pattern Comparison — Al(OH)₃ &amp; Al₂O₃</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --font-sans: 'Segoe UI', system-ui, sans-serif;
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f0;
+      --color-text-primary: #1a1a18;
+      --color-text-secondary: #5a5a56;
+      --color-text-tertiary: #9a9a96;
+      --color-border-primary: #c8c8c4;
+      --color-border-secondary: #dcdcd8;
+      --color-border-tertiary: #e8e8e4;
+      --border-radius-md: 8px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: #f0ede8;
+      min-height: 100vh;
+      padding: 0;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--color-background-primary);
+      padding: 2rem 3rem 3rem;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .page-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .container { padding: 0; }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab { padding: 6px 18px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); transition: all 0.15s; }
+    .tab.active { background: var(--color-background-primary); color: var(--color-text-primary); border-color: var(--color-border-primary); font-weight: 500; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 1rem; font-size: 12px; color: var(--color-text-secondary); }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .leg-sq { width: 10px; height: 10px; border-radius: 2px; }
+    .peak-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 1.5rem; }
+    .peak-table th { text-align: left; padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); font-weight: 500; }
+    .peak-table td { padding: 5px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+    .match { color: #1D9E75; font-weight: 500; }
+    .partial { color: #BA7517; }
+    .nomatch { color: var(--color-text-tertiary); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+    .badge-match { background: #E1F5EE; color: #0F6E56; }
+    .badge-partial { background: #FAEEDA; color: #854F0B; }
+    .badge-no { background: #F1EFE8; color: #5F5E5A; }
+    .section-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin: 1.25rem 0 0.5rem; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <p class="page-title">XRD Pattern Comparison</p>
+  <p class="page-subtitle">Al(OH)₃ precipitate vs. reference &amp; calcined Al₂O₃ vs. γ-Al₂O₃</p>
+
+  <div class="container">
+    <div class="tab-row">
+      <button class="tab active" onclick="show('aloh3')">Al(OH)₃ before calcination</button>
+      <button class="tab" onclick="show('al2o3')">Al₂O₃ after calcination (450°C)</button>
+    </div>
+
+    <div id="panel-aloh3">
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#378ADD"></span>Your XRD peaks (experimental)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#D85A30"></span>Gibbsite reference (JCPDS 33-0018)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#9F9F9F; opacity:0.5"></span>Bayerite / boehmite minor peaks</span>
+      </div>
+      <div style="position:relative; width:100%; height:260px;">
+        <canvas id="chart-aloh3"></canvas>
+      </div>
+
+      <p class="section-label">Peak matching — Al(OH)₃ vs gibbsite (JCPDS 33-0018)</p>
+      <table class="peak-table">
+        <thead><tr><th>Your 2θ (°)</th><th>d-spacing (Å)</th><th>FWHM (°)</th><th>Closest gibbsite ref. (°)</th><th>Δ2θ (°)</th><th>Match</th></tr></thead>
+        <tbody>
+          <tr><td>41.34</td><td>2.18</td><td>8.8</td><td>38.4 (hkl 311?)</td><td>2.9</td><td><span class="badge badge-no">No match</span></td></tr>
+          <tr><td>46.0</td><td>1.98</td><td>7.1</td><td>44.9</td><td>1.1</td><td><span class="badge badge-partial">Weak / partial</span></td></tr>
+          <tr><td>66.70</td><td>1.40</td><td>11.0</td><td>—</td><td>—</td><td><span class="badge badge-no">No match</span></td></tr>
+        </tbody>
+      </table>
+
+      <p class="section-label">Gibbsite JCPDS 33-0018 reference peaks (strong)</p>
+      <table class="peak-table">
+        <thead><tr><th>2θ ref. (°)</th><th>d (Å)</th><th>hkl</th><th>Rel. intensity</th><th>Present in your data?</th></tr></thead>
+        <tbody>
+          <tr><td>18.3</td><td>4.85</td><td>002</td><td>100 (strongest)</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>20.3</td><td>4.37</td><td>110</td><td>80</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>27.8</td><td>3.21</td><td>200</td><td>70</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>36.5</td><td>2.46</td><td>202</td><td>35</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>40.7</td><td>2.22</td><td>311</td><td>25</td><td><span class="badge badge-partial">~41.3° broad</span></td></tr>
+          <tr><td>53.1</td><td>1.72</td><td>—</td><td>20</td><td><span class="badge badge-no">Absent</span></td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:1.25rem; padding:0.75rem 1rem; background:var(--color-background-secondary); border-radius:var(--border-radius-md); border-left: 3px solid #378ADD;">
+        <p style="font-size:13px; color:var(--color-text-primary); line-height:1.6;"><strong>Interpretation:</strong> Your Al(OH)₃ does <em>not</em> match crystalline gibbsite. Gibbsite's strongest peaks (18.3°, 20.3°, 27.8°) are completely absent. This confirms your precipitate is <strong>amorphous / poorly crystalline</strong> — consistent with the gelatinous nature of rapidly precipitated Al(OH)₃. The broad hump around 41° is too diffuse and shifted to represent any known crystalline Al(OH)₃ polymorph.</p>
+      </div>
+    </div>
+
+    <div id="panel-al2o3" style="display:none;">
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#378ADD"></span>Your XRD peaks (experimental, 450°C calcined)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#D85A30"></span>γ-Al₂O₃ reference (JCPDS 29-0063)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>Full γ-Al₂O₃ peak list (all planes)</span>
+      </div>
+      <div style="position:relative; width:100%; height:260px;">
+        <canvas id="chart-al2o3"></canvas>
+      </div>
+
+      <p class="section-label">Peak matching — calcined Al₂O₃ vs γ-Al₂O₃ (JCPDS 29-0063)</p>
+      <table class="peak-table">
+        <thead><tr><th>Your 2θ (°)</th><th>d (Å)</th><th>FWHM (°)</th><th>Size (Å)</th><th>γ-Al₂O₃ ref. (°)</th><th>hkl</th><th>Δ2θ (°)</th><th>Match</th></tr></thead>
+        <tbody>
+          <tr><td>24.0</td><td>3.70</td><td>5.8</td><td>15</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-no">No match</span></td></tr>
+          <tr><td>28.62</td><td>3.12</td><td>3.6</td><td>24</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-no">No match</span></td></tr>
+          <tr><td>32.8</td><td>2.73</td><td>5.8</td><td>15</td><td>31.9</td><td>220</td><td>0.9</td><td><span class="badge badge-partial">Partial (±1°)</span></td></tr>
+          <tr><td>61.0</td><td>1.52</td><td>6.7</td><td>14</td><td>60.6</td><td>511</td><td>0.4</td><td><span class="badge badge-match">Good match</span></td></tr>
+          <tr><td>64.4</td><td>1.45</td><td>4.4</td><td>23</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-partial">Possible 440 shoulder</span></td></tr>
+          <tr><td>68.2</td><td>1.37</td><td>8.2</td><td>12</td><td>67.0</td><td>440</td><td>1.2</td><td><span class="badge badge-match">Good match</span></td></tr>
+        </tbody>
+      </table>
+
+      <p class="section-label">γ-Al₂O₃ JCPDS 29-0063 full reference (PANI/γ-Al₂O₃ source)</p>
+      <table class="peak-table">
+        <thead><tr><th>2θ ref. (°)</th><th>d (Å)</th><th>hkl</th><th>Rel. intensity</th><th>Present in your data?</th></tr></thead>
+        <tbody>
+          <tr><td>19.4</td><td>4.57</td><td>111</td><td>20</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>31.9</td><td>2.80</td><td>220</td><td>30</td><td><span class="badge badge-partial">~32.8° (shifted +0.9°)</span></td></tr>
+          <tr><td>37.6</td><td>2.39</td><td>311</td><td>100 (strongest)</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>39.5</td><td>2.28</td><td>222</td><td>15</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>45.8</td><td>1.98</td><td>400</td><td>80</td><td><span class="badge badge-no">Absent</span></td></tr>
+          <tr><td>60.6</td><td>1.53</td><td>511</td><td>40</td><td><span class="badge badge-match">✓ 61.0° (Δ = 0.4°)</span></td></tr>
+          <tr><td>67.0</td><td>1.39</td><td>440</td><td>60</td><td><span class="badge badge-match">✓ 68.2° (Δ = 1.2°)</span></td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:1.25rem; padding:0.75rem 1rem; background:var(--color-background-secondary); border-radius:var(--border-radius-md); border-left: 3px solid #1D9E75;">
+        <p style="font-size:13px; color:var(--color-text-primary); line-height:1.6;"><strong>Interpretation:</strong> Your calcined product shows <strong>partial agreement</strong> with γ-Al₂O₃ (JCPDS 29-0063). The two strongest γ-Al₂O₃ peaks at 37.6° (311) and 45.8° (400) are absent, but high-angle peaks at 61.0° and 68.2° match the (511) and (440) planes well. Peaks at 24° and 28.6° with no literature match may indicate residual boehmite (AlOOH) or disordered intermediates. The large FWHM and crystallite sizes of 1.2–2.4 nm confirm <strong>nanocrystalline transition alumina</strong>, not fully developed γ-Al₂O₃. This is expected at 450°C — calcination at 600°C/6h is needed for sharper peaks.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(tab) {
+  document.getElementById('panel-aloh3').style.display = tab === 'aloh3' ? '' : 'none';
+  document.getElementById('panel-al2o3').style.display = tab === 'al2o3' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'aloh3') || (i === 1 && tab === 'al2o3'));
+  });
+}
+
+function gaussianPeak(x, center, fwhm, height) {
+  const sigma = fwhm / (2 * Math.sqrt(2 * Math.log(2)));
+  return height * Math.exp(-0.5 * Math.pow((x - center) / sigma, 2));
+}
+
+function buildPattern(peaks, xArr) {
+  return xArr.map(x => {
+    let y = 0;
+    peaks.forEach(p => { y += gaussianPeak(x, p.c, p.f, p.h); });
+    return Math.max(0, y + (Math.random() - 0.5) * 2);
+  });
+}
+
+const expPeaksAlOH3 = [
+  {c:41.34,f:8.8,h:444},{c:46.0,f:7.1,h:45},{c:66.7,f:11.0,h:180}
+];
+const refPeaksGibbsite = [
+  {c:18.3,f:0.4,h:600},{c:20.3,f:0.4,h:480},{c:27.8,f:0.3,h:420},
+  {c:36.5,f:0.3,h:210},{c:40.7,f:0.3,h:150},{c:53.1,f:0.3,h:120}
+];
+const expAl2O3 = [
+  {c:24.0,f:5.8,h:304},{c:28.62,f:3.6,h:214},{c:32.8,f:5.8,h:169},
+  {c:61.0,f:6.7,h:177},{c:64.4,f:4.4,h:160},{c:68.2,f:8.2,h:177}
+];
+const refGamma = [
+  {c:19.4,f:0.5,h:120},{c:31.9,f:0.5,h:180},{c:37.6,f:0.5,h:600},
+  {c:39.5,f:0.5,h:90},{c:45.8,f:0.5,h:480},{c:60.6,f:0.5,h:240},{c:67.0,f:0.5,h:360}
+];
+
+const xAlOH3 = [], xAl2O3 = [];
+for (let v = 10; v <= 82; v += 0.5) xAlOH3.push(v);
+for (let v = 20; v <= 90; v += 0.5) xAl2O3.push(v);
+
+window.addEventListener('DOMContentLoaded', () => {
+  new Chart(document.getElementById('chart-aloh3'), {
+    type: 'line',
+    data: {
+      labels: xAlOH3,
+      datasets: [
+        { label: 'Your Al(OH)₃', data: buildPattern(expPeaksAlOH3, xAlOH3), borderColor: '#378ADD', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+        { label: 'Gibbsite JCPDS 33-0018', data: buildPattern(refPeaksGibbsite, xAlOH3), borderColor: '#D85A30', borderWidth: 1.2, pointRadius: 0, tension: 0.1, borderDash: [5,3], fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: '2θ (°)', font: { size: 11 } }, ticks: { maxTicksLimit: 15, font: { size: 10 } } },
+        y: { title: { display: true, text: 'Intensity (a.u.)', font: { size: 11 } }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chart-al2o3'), {
+    type: 'line',
+    data: {
+      labels: xAl2O3,
+      datasets: [
+        { label: 'Your Al₂O₃ (450°C)', data: buildPattern(expAl2O3, xAl2O3), borderColor: '#378ADD', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+        { label: 'γ-Al₂O₃ JCPDS 29-0063', data: buildPattern(refGamma, xAl2O3), borderColor: '#D85A30', borderWidth: 1.2, pointRadius: 0, tension: 0.1, borderDash: [5,3], fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: '2θ (°)', font: { size: 11 } }, ticks: { maxTicksLimit: 15, font: { size: 10 } } },
+        y: { title: { display: true, text: 'Intensity (a.u.)', font: { size: 11 } }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
